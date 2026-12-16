@@ -81,10 +81,14 @@ jobs:
             cp android/app/build/outputs/bundle/release/app-release.aab out/DREHWERK-playstore.aab
             cp android/app/build/outputs/apk/release/app-release.apk out/DREHWERK-release.apk
           fi
+      # Artefakt nur kurz aufheben und Fehler nicht durchschlagen lassen: Das Speicher-Kontingent für Artefakte ist kontoweit
+      # (alle Repos zusammen). Ist es voll, scheiterte bisher der ganze Lauf – und die Release-Seite wurde nicht aktualisiert.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: DREHWERK-android
           path: out/*
+          retention-days: 3
       - name: Version ermitteln
         id: ver
         run: |
@@ -107,7 +111,7 @@ jobs:
             **DREHWERK-playstore.aab** – zum Hochladen in die Google Play Console
             **DREHWERK-release.apk** – signierte APK
 
-            Änderungen: siehe [CHANGELOG.md](https://github.com/Benlukan/drehwerk/blob/main/CHANGELOG.md)
+            Änderungen: siehe [CHANGELOG.md](https://github.com/DavidDigital-de/drehwerk/blob/main/CHANGELOG.md)
       - name: An Release anhängen
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
@@ -143,10 +147,14 @@ jobs:
           mkdir -p Payload out
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           zip -qry out/DREHWERK-unsigned.ipa Payload
+      # Artefakt nur kurz aufheben und Fehler nicht durchschlagen lassen: Das Speicher-Kontingent für Artefakte ist kontoweit
+      # (alle Repos zusammen). Ist es voll, scheiterte bisher der ganze Lauf – und die Release-Seite wurde nicht aktualisiert.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: DREHWERK-ios
           path: out/*
+          retention-days: 3
       - name: An Release anhängen
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
