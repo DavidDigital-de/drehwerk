@@ -1,7 +1,7 @@
 {
   "name": "DREHWERK",
   "short_name": "DREHWERK",
-  "description": "Sudoku trifft Zauberwürfel: Drehe Reihen und Spalten, bis jede Zahl passt.",
+  "description": "Sudoku trifft Zauberwürfel: Drehe Reihen und Spalten, bis jede Zahl passt. Mit Tagesspiel, 100 Etappen und Endlos-Modus.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

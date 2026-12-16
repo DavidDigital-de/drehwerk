@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>DREHWERK</title>
+<meta name="description" content="Sudoku trifft Zauberwürfel: Drehe Reihen und Spalten, bis jede Zahl passt. Mit Tagesspiel, 100 Etappen und Klassisch-Modus.">
+<meta name="theme-color" content="#0d0f1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DREHWERK">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+<!-- @include css -->
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button class="icon-btn backbtn" id="helpBtn" title="Zurück zum Hauptmenü" aria-label="Zurück zum Hauptmenü">←</button>
+    <h1>DREH<span>WERK</span><small class="mode-tag" id="modeTag"></small></h1>
+    <div class="icons">
+      <button class="streakchip" id="streakBtn" title="Deine Serie"><span class="fl">🔥</span><span id="streakNum">0</span></button>
+      <button class="icon-btn" id="scoresBtn" title="Bestenliste">🏆</button>
+      <button class="icon-btn" id="settingsBtn" title="Einstellungen">⚙</button>
+    </div>
+  </header>
+  <div class="hud" id="hud">
+    <div class="stat"><small id="h1l">Züge</small><b id="h1">0</b><div class="levelbar"><i id="h1bar"></i></div></div>
+    <div class="stat"><small id="h2l">Par</small><b id="h2">0</b></div>
+    <div class="stat"><small id="h3l">Zeit</small><b id="h3">0:00</b></div>
+    <div class="stat"><small id="h4l">Punkte</small><b id="h4">0</b></div>
+  </div>
+  <div class="playrow">
+  <div class="board-wrap">
+    <div class="board" id="board">
+      <canvas id="cv" aria-label="Spielfeld"></canvas>
+    </div>
+    <div class="overlay home" id="startOv">
+      <div class="home-top">
+        <div class="home-chips"><button class="avachip" id="menuProfile" title="Profil" aria-label="Profil"></button><button class="streakchip" id="menuStreak" title="Deine Serie"><span class="fl">🔥</span><span id="menuStreakNum">0</span></button></div>
+        <div class="home-icons">
+          <button class="icon-btn" id="menuFriends" title="Freunde">👥<span class="dot" id="frDot" style="display:none">!</span></button>
+          <button class="icon-btn" id="menuScores" title="Bestenliste">🏆</button>
+          <button class="icon-btn" id="menuSettings" title="Einstellungen">⚙</button>
+        </div>
+      </div>
+      <button class="resume" id="resumeBtn" style="display:none"><span class="rs-play">▶</span><span class="rs-txt"><b>Weiterspielen</b><small id="resumeInfo"></small></span></button>
+      <div class="frnote" id="frNote" hidden></div>
+      <div class="home-upper">
+      <div class="hero">
+        <div class="hero-word">DREH<span>WERK</span></div>
+        <div class="hero-tag" id="heroTag">Drehen. Ordnen. Lösen.</div>
+      </div>
+      <div class="top5" id="homeTop5" style="display:none">
+        <div class="t5-head"><span>🏆 Top 5</span><div class="seg t5seg" id="top5Board"><button data-b="daily">Tagesspiel</button><button data-b="endless" id="top5Endless">Blitz</button></div></div>
+        <div class="t5-sub"><span id="top5Note"></span><div class="seg t5seg" id="top5Seg"><button data-p="day">Heute</button><button data-p="yday" id="pYday" style="display:none">Gestern</button><button data-p="week">Woche</button><button data-p="all">Alle</button></div></div>
+        <div id="top5List"></div>
+        <button class="t5-more" id="top5More">Ganze Rangliste ›</button>
+      </div>
+      </div>
+      <div class="hmenu" id="homeTiles">
+        <div class="hl l" data-for="dailyBtn" style="grid-row:1;--c:var(--c0)"><b>Tagesspiel</b><small id="dailyNoTxt"></small><small id="dailyHint"></small></div>
+        <div class="crosswrap"><canvas id="crossCv" aria-label="Menü: Reihen und Spalten schieben, Mitte antippen"></canvas></div>
+        <div class="crossinfo" id="crossInfo" aria-live="polite"></div>
+        <button class="btn crossgo" id="crossGo">▶ SPIELEN</button>
+        <div class="crosshint" id="crossHint">Stein antippen öffnet ihn – Reihen und Spalten lassen sich schieben wie im Spiel</div>
+        <div class="crossbtns" aria-hidden="true"><button id="dailyBtn" tabindex="-1">Tagesspiel</button><button id="levelBtn" tabindex="-1">Etappen</button><button id="endlessBtn" tabindex="-1">Blitz</button><button id="menuHelp" tabindex="-1">Hilfe</button></div>
+        <div class="hl r" data-for="levelBtn" style="grid-row:1;--c:var(--c1)"><b id="levelTitle">Etappe</b><small id="levelSub"></small><small id="levelStars"></small><span class="hbar"><i id="levelBar"></i></span></div>
+        <div class="hl l" data-for="endlessBtn" style="grid-row:2;--c:var(--c2)"><b>Blitz</b><small id="endlessSize"></small><small id="endlessSub"></small></div>
+        <div class="hl r" data-for="menuHelp" style="grid-row:2;--c:var(--c3)"><b>Hilfe</b><small>So geht’s</small></div>
+      </div>
+      <div class="home-size"><small>Blitz-Feld</small><div class="seg" data-key="size"><button data-v="4">4×4</button><button data-v="6">6×6</button></div></div>
+      <div class="home-foot">
+        <button class="linkbtn" id="privacyBtn" style="display:none">Datenschutz-Einstellungen (Werbung)</button>
+        <div class="home-ver" id="homeVer"></div>
+      </div>
+    </div>
+    <div class="overlay hidden" id="overOv">
+      <h2 id="overTitle">GELÖST!</h2>
+      <div class="big" id="finalScore">0</div>
+      <p id="overText"></p>
+      <div class="frnote" id="duelRes" style="display:none"></div>
+      <div class="namerow" id="nameRow" style="display:none">
+        <input id="nameInput" maxlength="12" placeholder="Dein Name" autocomplete="nickname" enterkeyhint="done">
+        <button class="btn" id="saveName">EINTRAGEN</button>
+      </div>
+      <div class="streaknote" id="streakNote" style="display:none"></div>
+      <pre class="share" id="shareBox" style="display:none"></pre>
+      <button class="btn" id="shareBtn" style="display:none">ERGEBNIS TEILEN</button>
+      <div class="modes">
+        <button class="btn alt" id="againBtn">NOCHMAL</button>
+        <button class="btn alt" id="menuBtn">MENÜ</button>
+        <button class="btn alt" id="overScoresBtn">🏆</button>
+      </div>
+      <p class="hint" id="countdown"></p>
+    </div>
+    <div class="overlay hidden" id="rescueOv">
+      <h2 id="rescueTitle">KEINE ZÜGE MEHR</h2>
+      <div class="big" id="rescueScore">0</div>
+      <p id="rescueText"></p>
+      <button class="btn" id="rescueBtn">🎬 VIDEO ANSEHEN &amp; WEITER</button>
+      <button class="btn alt" id="noRescueBtn">NEIN DANKE</button>
+      <p class="hint" id="rescueHint">Eine Rettung pro Runde · freiwillig</p>
+    </div>
+    <div class="overlay hidden" id="levelsOv">
+      <h2>🗺 ETAPPEN</h2>
+      <p id="levelsTotal"></p>
+      <div class="wsw"><button class="icon-btn" id="lvPrev" aria-label="Vorherige Welt">‹</button><div><b id="lvWorld">Welt 1</b><small id="lvWorldStars"></small></div><button class="icon-btn" id="lvNext" aria-label="Nächste Welt">›</button></div>
+      <div class="lvscroll" id="lvScroll"><div class="lvmap" id="lvGrid"></div></div>
+      <button class="btn alt" id="closeLevels">ZURÜCK</button>
+    </div>
+    <div class="overlay hidden" id="lvlOv">
+      <p class="hint" id="lvlKicker">ETAPPE</p>
+      <h2 id="lvlTitle">LEVEL 1</h2>
+      <div class="stars" id="lvlStars"></div>
+      <div class="goals" id="lvlGoals"></div>
+      <p id="lvlText"></p>
+      <button class="btn" id="lvlMain">START</button>
+      <div class="modes"><button class="btn alt" id="lvlRetry">NOCHMAL</button><button class="btn alt" id="lvlMap">🗺 KARTE</button></div>
+    </div>
+    <div class="overlay hidden" id="trainOv">
+      <h2 id="pickTitle">🎯 TRAINING</h2>
+      <p id="pickText">Ohne Zug-Limit und ohne Wertung – zum Üben in Ruhe. Nach jedem gelösten Rätsel kommt sofort das nächste.</p>
+      <div class="clp" id="clPick" style="display:none"></div>
+      <div class="settings" id="pickRows">
+        <div class="set" id="rowClassicV"><span>🎲 Spielart<small class="sd" id="classicVTxt"></small></span><div class="seg big" data-key="classicV"><button data-v="sudoku">🧩 Sudoku</button><button data-v="color">🎨 Farben</button></div></div>
+        <div class="set" id="rowClassicN"><span>🔲 Feldgröße<small class="sd" id="classicRec"></small></span><div class="seg szgrid" data-key="classicN" id="classicSizes"></div></div>
+        <div class="set" id="rowTrainN"><span>🔲 Feldgröße</span><div class="seg szgrid" data-key="trainN"><button data-v="4">4×4</button><button data-v="5">5×5</button><button data-v="6">6×6</button><button data-v="7">7×7</button><button data-v="8">8×8</button><button data-v="9">9×9</button></div></div>
+        <div class="set" id="rowTrainD"><span>📈 Schwierigkeit<small class="sd" id="trainParTxt"></small></span><div class="seg" data-key="trainD"><button data-v="0">Leicht</button><button data-v="1">Mittel</button><button data-v="2">Schwer</button></div></div>
+      </div>
+      <button class="btn" id="trainGo">▶ LOS GEHT'S</button>
+      <button class="btn alt" id="trainBack">‹ MENÜ</button>
+    </div>
+
+    <div class="overlay hidden" id="settingsOv">
+      <h2>⚙ EINSTELLUNGEN</h2>
+      <div class="set-h">Profil</div>
+      <div class="settings">
+        <label class="set"><span>👤 Spielername</span><input type="text" id="setName" maxlength="12" placeholder="Dein Name" autocomplete="nickname"></label>
+        <button class="set" id="gamesRow" style="display:none"><span id="gamesName">🎮 Google Play Games</span><span class="pid" id="gamesState"></span></button>
+        <div class="set set-diag" id="gamesDiagRow" style="display:none"><button class="linkbtn" id="gamesTest">🌍 Ranglisten prüfen</button><small id="gamesDiag" style="white-space:pre-line"></small></div>
+        <button class="set" id="pidRow" title="Spieler-ID kopieren"><span>🆔 Spieler-ID</span><span class="pid" id="pidText"></span></button>
+      </div>
+      <div class="set-h">Ton &amp; Vibration</div>
+      <div class="settings">
+        <label class="set"><span>🔊 Effekte</span><span class="vol"><input type="range" id="setSfxVol" min="0" max="100" step="5"><b id="sfxVolTxt"></b></span></label>
+        <label class="set"><span>🎵 Musik</span><span class="vol"><input type="range" id="setMusicVol" min="0" max="100" step="5"><b id="musicVolTxt"></b></span></label>
+        <div class="set"><span>📳 Vibration</span><div class="seg" data-key="vibe"><button data-v="off">Aus</button><button data-v="soft">Sanft</button><button data-v="strong">Stark</button></div></div>
+        <div class="set set-diag"><button class="linkbtn" id="vibeTest">📳 Vibration testen</button><small id="vibeDiag"></small></div>
+      </div>
+      <div class="set-h">Spiel</div>
+      <div class="settings">
+        <div class="set" data-feat="blitz"><span>⚡ Blitz-Feld</span><div class="seg" data-key="size"><button data-v="4">4×4</button><button data-v="6">6×6</button></div></div>
+        <label class="set"><span>🟩 Fortschritts-Anzeige<small class="sd">Grüne Randmarken und Blockrahmen</small></span><input type="checkbox" id="setMarks"></label>
+        <label class="set"><span>✨ Hinweis nach 10 s<small class="sd">Ohne Zug leuchtet die nächste sinnvolle Reihe/Spalte kurz auf</small></span><input type="checkbox" id="setNudge"></label>
+        <label class="set" id="remindRow" style="display:none"><span>🔔 Serien-Erinnerung (abends)</span><input type="checkbox" id="setRemind"></label>
+      </div>
+      <div class="set-h">Darstellung</div>
+      <div class="settings">
+        <div class="set"><span>🌐 Sprache</span><div class="seg" data-key="lang"><button data-v="auto">Auto</button><button data-v="de">Deutsch</button><button data-v="en">English</button></div></div>
+        <label class="set"><span>⚙️ Zacki<small class="sd">Das Zahnrad schaut zu und freut sich mit</small></span><input type="checkbox" id="setZacki"></label>
+        <button class="set" id="setTheme"><span>🖌 Design &amp; Zacki</span><span class="pid" id="themeName">Standard</span></button>
+        <button class="set" id="setProfile"><span>👤 Profil, Rahmen &amp; Titel</span><span class="pid">›</span></button>
+        <div class="set"><span>🎨 Farben</span><div class="seg" data-key="palette"><button data-v="std">Bunt</button><button data-v="cb">Farbsicher</button><button data-v="mono">Grau</button></div></div>
+        <label class="set" id="rowNumbers"><span>🔢 Zahlen auf Steinen<small class="sd">Aus = nur nach Farben spielen</small></span><input type="checkbox" id="setNumbers"></label>
+        <label class="set"><span>📱 Menü bewegt sich mit dem Handy</span><input type="checkbox" id="setTilt"></label>
+      </div>
+      <div class="set-h">Unterstützen</div>
+      <div class="settings stiles">
+        <button class="set" id="rateApp"><span class="si" style="--t:var(--c1)">⭐</span><span class="st"><b>DREHWERK bewerten</b><small id="rateSub">sobald DREHWERK im Play Store ist</small></span><span class="go">↗</span></button>
+        <button class="set" id="shareApp"><span class="si" style="--t:var(--c3)">📤</span><span class="st"><b>DREHWERK teilen</b><small>Link an Freunde schicken</small></span><span class="go">↗</span></button>
+      </div>
+      <div class="set-h">Weitere Apps von david.digital</div>
+      <div class="settings stiles" id="moreApps"></div>
+      <div class="set-h">Hilfe &amp; Rechtliches</div>
+      <div class="settings">
+        <button class="set" id="settingsNews"><span>🆕 Was ist neu?</span><span class="pid" id="verName"></span></button>
+        <button class="set" id="settingsHelp">❓ Hilfe &amp; Anleitung</button>
+        <button class="set" id="privacyBtn2" style="display:none">🛡 Datenschutz-Einstellungen (Werbung)</button>
+        <a class="set" id="lnkPrivacy" href="datenschutz.html">📄 Datenschutzerklärung</a>
+        <a class="set" id="lnkLegal" href="impressum.html">ℹ️ Impressum</a>
+      </div>
+      <div class="set-h">Daten</div>
+      <div class="settings">
+        <button class="set danger" id="resetScores">🏆 Bestenliste löschen</button>
+        <button class="set danger" id="resetLevels">🗺 Etappen-Fortschritt löschen</button>
+        <button class="set danger" id="resetFriends">👥 Freunde-Daten löschen</button>
+      </div>
+      <button class="btn alt" id="closeSettings">FERTIG</button>
+    </div>
+    <div class="zacki hidden" id="zacki" aria-hidden="true"><div class="z-in">
+      <svg viewBox="0 0 56 56">
+        <g class="z-gear"><path d="M49.0 23.5 L53.7 24.2 L53.7 31.8 L49.0 32.5 L47.7 36.7 L51.0 40.0 L46.6 46.2 L42.3 44.0 L38.8 46.6 L39.6 51.3 L32.3 53.6 L30.2 49.4 L25.8 49.4 L23.7 53.6 L16.4 51.3 L17.2 46.6 L13.7 44.0 L9.4 46.2 L5.0 40.0 L8.3 36.7 L7.0 32.5 L2.3 31.8 L2.3 24.2 L7.0 23.5 L8.3 19.3 L5.0 16.0 L9.4 9.8 L13.7 12.0 L17.2 9.4 L16.4 4.7 L23.7 2.4 L25.8 6.6 L30.2 6.6 L32.3 2.4 L39.6 4.7 L38.8 9.4 L42.3 12.0 L46.6 9.8 L51.0 16.0 L47.7 19.3Z" fill="#e9a83a" stroke="#9a6716" stroke-width="1.4" stroke-linejoin="round"/><circle cx="28" cy="28" r="17.5" fill="#ffc145"/><circle cx="28" cy="28" r="17.5" fill="none" stroke="#fff6" stroke-width="1.2" stroke-dasharray="3 4"/></g>
+        <g class="z-face"><ellipse cx="22" cy="25" rx="4.6" ry="5.4" fill="#fff"/><ellipse cx="34" cy="25" rx="4.6" ry="5.4" fill="#fff"/>
+          <g class="z-pupils"><circle cx="22.6" cy="25.8" r="2.4" fill="#1b1430"/><circle cx="34.6" cy="25.8" r="2.4" fill="#1b1430"/><circle cx="23.4" cy="24.8" r=".8" fill="#fff"/><circle cx="35.4" cy="24.8" r=".8" fill="#fff"/></g>
+          <rect class="z-lid" x="17" y="19.4" width="22" height="11.5" fill="#ffc145"/>
+          <path class="z-mouth" d="M23 34q5 4 10 0" stroke="#1b1430" stroke-width="2" fill="#7a2a3a" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="16.5" cy="32" r="2.4" fill="#ff7a59" opacity=".45"/><circle cx="39.5" cy="32" r="2.4" fill="#ff7a59" opacity=".45"/></g>
+      <g class="z-acc"></g></svg></div><div class="z-bubble" id="zackiBubble"></div></div>
+    <div class="overlay hidden" id="newsOv">
+      <div class="card">
+        <h2>🆕 Was ist neu?</h2>
+        <div id="newsBody" class="news"></div>
+        <button class="linkbtn" id="newsAll">Alle Versionen anzeigen</button>
+        <button class="btn" id="newsClose">OK</button>
+      </div>
+    </div>
+    <div class="overlay hidden" id="collOv">
+      <div class="card">
+        <h2>🎨 Sammlung <span class="pid" id="collCount"></span></h2>
+        <div class="tabs colltabs" id="collTabs"><button data-t="themes">🎨 Designs<small id="ctThemes"></small></button><button data-t="zacki">⚙️ Zacki<small id="ctZacki"></small></button><button data-t="badges">🏅 Abzeichen<small id="ctBadges"></small></button></div>
+        <p class="hint" id="collHint">Designs und Zacki-Outfits schaltest du frei durch Welten in den Etappen, deine Serie, Klassisch, Tagesspiele, den täglichen Bonus und an Feiertagen.</p>
+        <div class="ms-grid coll" id="collThemes"></div>
+        <div class="coll-grid" id="collZacki" style="display:none"></div>
+        <div id="collBadges" style="display:none"></div>
+        <button class="btn" id="collClose">ZURÜCK</button>
+      </div>
+    </div>
+    <div class="overlay hidden" id="loginOv">
+      <div class="card lg-card">
+        <p class="hint">Täglicher Bonus</p>
+        <h2 id="lgWeek">Woche 1 · Tag 1</h2>
+        <div class="lg-grid" id="lgGrid"></div>
+        <div class="lg-big" id="lgBig"></div>
+        <div class="lg-month"><small>Monat</small><div id="lgMonth"></div></div>
+        <button class="btn lvl" id="lgClaim">ABHOLEN</button>
+        <button class="btn alt" id="lgClose">SPÄTER</button>
+        <p class="hint">Tag verpasst? Kein Problem – dein Fortschritt pausiert nur und läuft beim nächsten Besuch weiter.</p>
+      </div>
+    </div>
+    <div class="overlay hidden" id="profOv">
+      <div class="card pr-card">
+        <div class="pr-head">
+          <div id="prAva"></div>
+          <div class="pr-who"><b id="prName">Spieler</b><span class="pr-title" id="prTitle">Neuling</span></div>
+          <button class="btn alt pr-edit" id="prEdit">✏ Anpassen</button>
+        </div>
+        <button class="pr-bonus" id="prBonus"><span>🎁 Täglicher Bonus</span><small id="prBonusTxt"></small></button>
+        <div class="pr-stats" id="prStats"></div>
+        <div class="pr-sec"><b>Vitrine</b><button class="linkbtn" id="prShelfCount"></button></div>
+        <div class="pr-shelf" id="prShelf"></div>
+        <div class="pr-sec"><b>Beste Platzierungen</b></div>
+        <div class="pr-ranks" id="prRanks"></div>
+        <button class="btn" id="prClose">ZURÜCK</button>
+      </div>
+    </div>
+    <div class="overlay hidden" id="custOv">
+      <div class="card pr-card">
+        <h2>Profil anpassen</h2>
+        <div class="cu-prev"><div id="cuAva"></div><b id="cuName">Spieler</b><span class="pr-title" id="cuTitle">Neuling</span></div>
+        <div class="tabs cu-tabs" id="cuTabs"><button data-t="zacki">⚙️ Zacki</button><button data-t="frame">⭕ Rahmen</button><button data-t="title">🏷 Titel</button></div>
+        <div class="coll-grid" id="cuGrid"></div>
+        <p class="hint">Rahmen, Zacki-Outfits und Titel sind rein optisch. Freischalten über Welten, Serie, Abzeichen und den täglichen Bonus.</p>
+        <button class="btn" id="cuClose">ZURÜCK</button>
+      </div>
+    </div>
+    <div class="overlay hidden" id="friendsOv">
+      <h2>👥 FREUNDE</h2>
+      <div class="tabs" id="frTabs"><button data-t="list" class="on">👥 Freunde</button><button data-t="rank">🏆 Rangliste</button><button data-t="ch">⚔️ Duelle<span id="frChN"></span></button></div>
+      <div id="frBody" class="fr-body"></div>
+      <button class="btn alt" id="closeFriends">SCHLIESSEN</button>
+    </div>
+    <div class="overlay hidden" id="streakOv">
+      <div class="stk-big"><span class="fl">🔥</span> <span id="stkNum">0</span></div>
+      <p id="stkSub">Tage in Folge</p>
+      <p id="stkStatus"></p>
+      <button class="btn" id="stkPlay" style="display:none">📅 JETZT TAGESSPIEL SPIELEN</button>
+      <div class="stk-week" id="stkWeek"></div>
+      <div class="stk-card"><small>Serienschutz</small><div id="stkShield"></div>
+        <button class="btn alt" id="stkAd" style="display:none;margin-top:8px">🎬 SCHUTZ PER VIDEO HOLEN</button></div>
+      <div class="stk-card"><small>Nächster Meilenstein</small><div id="stkNext"></div></div>
+      <div class="stk-card" id="stkAwardsCard" style="display:none"><small>Ranglisten-Erfolge</small><div class="aw-grid" id="stkAwards"></div></div>
+      <div class="stk-card"><small>Abzeichen &amp; Designs · tippen zum Anwenden</small><div class="ms-grid" id="stkMs"></div></div>
+      <p class="hint" id="stkBest"></p>
+      <button class="btn alt" id="closeStreak">SCHLIESSEN</button>
+    </div>
+    <div class="coach hidden" id="coach"><div class="ct-head"><span class="ct-ico">🔄</span><div><div class="ct-step" id="coachStep"></div><p id="coachTxt"></p></div></div>
+      <div class="ct-row"><button class="ct-skip" id="coachSkip">Tutorial überspringen</button><button class="btn" id="coachGo" style="display:none">LOS GEHT’S ▶</button></div></div>
+    <div class="overlay hidden" id="helpOv">
+      <h2>❓ HILFE</h2>
+      <div class="help" data-noi18n>
+        <div class="toc"><button data-s="hGrund">So geht's</button><button data-s="hSteine">Zahlen &amp; Blöcke</button><button data-s="hCombo">Combos &amp; Punkte</button><button data-s="hVerlauf">Verlauf</button><button data-s="hModi">Modi</button><button data-s="hSerie">Serie</button><button data-s="hFreunde">Freunde</button><button data-s="hTipps">Tipps</button><button data-s="hNeu">Neuigkeiten</button></div>
+        <button class="btn lvl tutbtn" id="tutBtn">🎓 TUTORIAL STARTEN</button>
+        <section id="hGrund"><h3>So geht's</h3>
+          <p>Es gelten die <b>Sudoku-Regeln</b>: Jede <b>Reihe</b>, jede <b>Spalte</b> und jeder dick umrandete <b>Block</b> enthält jede Zahl genau einmal.</p>
+          <p>Du schreibst aber keine Zahlen ein – du <b>drehst</b>: Zieh eine Reihe seitwärts oder eine Spalte hoch/runter. Sie dreht sich <b>ringförmig</b> wie eine Scheibe am Zauberwürfel: Was rechts hinausläuft, kommt links wieder herein.</p>
+          <p>Grüne Marken am Rand zeigen <b>fertige Reihen und Spalten</b>, grüne Rahmen <b>fertige Blöcke</b> – schon während du ziehst. Sind alle grün, ist das Rätsel gelöst. Jede gültige Lösung zählt.</p>
+          <p><b>Par</b> = so viele Drehungen wurden zum Verdrehen gebraucht. Schaffst du es in Par, gibt es ★★★.</p>
+          <p><b>↶ Zurück</b> nimmt deinen letzten Zug zurück (zählt selbst als Zug). <b>⟲ Neustart</b> beginnt das Rätsel ganz von vorn – Züge, Punkte und Combos stehen wieder auf 0, die Zeit auch (nur in der gewerteten Tagesspiel-Runde läuft sie weiter). <b>💡 Tipp</b> markiert die nächste sinnvolle Drehung – immer vom aktuellen Stand aus. Die <b>Zurück-Taste</b> des Handys (bzw. Esc) pausiert.</p>
+          <p>Am PC: ziehen mit gedrückter Maustaste, oder Feld anklicken und Pfeiltasten/WASD (Umschalt+Pfeil bewegt nur die Auswahl). Z = zurück, R = Neustart, H = Tipp.</p>
+        </section>
+        <section id="hSteine"><h3>Zahlen &amp; Blöcke</h3>
+          <p>Jede Zahl hat ihre eigene Farbe – so siehst du Doppelte auf einen Blick. Für Farbsehschwäche gibt es in ⚙ ein farbsicheres Schema, für reines Zahlen-Sudoku „Grau“. Wer es schwerer mag, schaltet die Zahlen aus und spielt nur nach Farben.</p>
+          <div class="swrow" id="helpColors"></div>
+          <ul>
+            <li><b>4×4</b> – Zahlen 1–4, Blöcke 2×2 (Welt 1–2)</li>
+            <li><b>6×6</b> – Zahlen 1–6, Blöcke 2×3 (Welt 3–6)</li>
+            <li><b>8×8</b> – Zahlen 1–8, Blöcke 2×4</li>
+            <li><b>9×9</b> – Zahlen 1–9, Blöcke 3×3 wie beim klassischen Sudoku (Welt 7–10)</li>
+          </ul>
+        </section>
+        <section id="hCombo"><h3>Combos &amp; Punkte</h3>
+          <p>Wird eine Reihe, Spalte oder ein Block in einem Rätsel <b>zum ersten Mal fertig</b>, gibt es Punkte. Werden mit <b>einem Zug mehrere</b> fertig, ist das eine <b>Combo</b>: Punkte = Anzahl² × 10.</p>
+          <div class="row"><span class="sw" style="background:var(--c2)">×2</span><span><b>GOOD!</b> – zwei auf einmal</span></div>
+          <div class="row"><span class="sw" style="background:var(--c1)">×3</span><span><b>SUPER!</b> – drei auf einmal</span></div>
+          <div class="row"><span class="sw" style="background:var(--c0)">×4</span><span><b>MEGA!</b> – mit Lichtblitz</span></div>
+          <div class="row"><span class="sw wild">×5</span><span><b>MONSTER!</b> – das Feld bebt</span></div>
+          <div class="row"><span class="sw" style="background:#fff;color:#000">×6</span><span><b>ULTRA!</b> – ab ×6 – dafür gibt es <b>+2 💡 Tipps</b> und in Etappen <b>+1 Zug</b> – einmal pro Rätsel. Der lösende Zug zählt nur bei einem außergewöhnlichen Finale (4×4 ab ×7, 6×6 ab ×10, 8×8 ab ×13, 9×9 ab ×14).</span></div>
+          <p>Der letzte, lösende Zug schließt oft viele Einheiten auf einmal – plane ihn! Gelöste Rätsel bringen zusätzlich <b>100 × Par</b>, in Par doppelt.</p>
+          <p><b>🎬 Rettung:</b> Gehen dir in einer Etappe die Züge aus, gibt ein freiwilliges Video einmal pro Runde 5 Extra-Züge. Nicht im Tagesspiel.</p>
+        </section>
+        <section id="hVerlauf"><h3>Verlauf &amp; Raster</h3>
+          <p>Unten in der Info-Leiste (und beim Teilen des Tagesspiels) steht jedes Kästchen für <b>einen Zug</b>:</p>
+          <div class="row"><span class="sw d" style="background:var(--line)"></span><span><b>Grau</b> (⬛) – nichts neu fertig</span></div>
+          <div class="row"><span class="sw d" style="background:var(--c3)"></span><span><b>Blau</b> (🟦) – eine Einheit fertig</span></div>
+          <div class="row"><span class="sw d" style="background:var(--c2)"></span><span><b>Grün</b> (🟩) – Combo ×2 GOOD</span></div>
+          <div class="row"><span class="sw d" style="background:var(--c1)"></span><span><b>Gelb</b> (🟨) – Combo ×3 SUPER</span></div>
+          <div class="row"><span class="sw d" style="background:var(--c0)"></span><span><b>Rot</b> (🟥) – Combo ×4 MEGA</span></div>
+          <div class="row"><span class="sw d" style="background:var(--c4)"></span><span><b>Lila</b> (🟪) – Combo ×5 MONSTER</span></div>
+          <div class="row"><span class="sw d" style="background:#fff"></span><span><b>Weiß</b> (⬜) – Combo ×6 oder mehr: ULTRA</span></div>
+        </section>
+        <section id="hModi"><h3>Spielmodi</h3>
+          <ul>
+            <li><b>📅 Tagesspiel</b> – jeden Tag neu, für alle Spieler dasselbe Rätsel, als <b>bunte Mischung</b>, die täglich wechselt: mal Sudoku auf 4×4 bis 9×9, mal 🎨 Farben – nie zweimal hintereinander dasselbe. Der Wochentag bestimmt die Schwierigkeit: montags leicht und klein, zum Wochenende größer, sonntags das große Sonntags-Spezial. Der neue Tag beginnt weltweit gleichzeitig um <b>9:00 Uhr</b> deutscher Zeit (Mitternacht an der US-Westküste). Die erste Runde zählt, weitere sind Übung. Punkte: 1.000 + Combo-Punkte, −50 je Zug über Par, +100 je Zug unter Par, −150 je Tipp, dazu ein Zeitbonus (bis 10 Minuten). Ergebnis als Raster teilen!</li>
+            <li><b>🗺 Etappen</b> – 100 Etappen in 10 Welten: Welt 1–2 auf 4×4, Welt 3–6 auf 6×6, Welt 7–10 auf 9×9. „Etappe 2-3“ heißt Welt 2, dritte Etappe. Welt 1 braucht nur 1–2 Züge pro Etappe – zum Reinkommen. Jede Etappe hat ein großzügiges Zug-Limit (doppeltes Par + 3), jede Welt beginnt wieder sanft; Sterne: ★★★ in Par ohne Tipp, ★★ bis Par + ½ Par + 1, sonst ★. Die 10. Etappe jeder Welt ist ein 👑 Boss mit knapperen Zügen (Par + 4).</li>
+            <li><b>🧩 Klassisch</b> – wird nach <b>Welt 1 der Etappen</b> frei. Ein Rätsel auf 4×4, 6×6, 8×8 oder 9×9, <b>ohne Zug-Limit</b>. Oben siehst du Züge (mit Par), deine <b>Punkte live</b> und die Zeit mit <b>Zielzeit</b> (4×4 0:30, 6×6 1:00, 8×8 2:00, 9×9 2:30): bis zur Zielzeit gibt es volle 600 Zeitpunkte, danach weniger. Nach dem Lösen siehst du, wofür es wie viele Punkte gab. <b>🔀 Neu</b> mischt ein neues Rätsel. 4×4 und 6×6 sind frei; <b>8×8</b> schaltest du mit 5 gelösten 6×6 frei, <b>9×9</b> mit 5 gelösten 8×8 – getrennt für Sudoku und Farben. Als <b>Spielart</b> wählst du <b>🧩 Sudoku</b> oder <b>🎨 Farben</b>: Bei Farben soll jeder Block einfarbig werden – wie die Seiten eines Zauberwürfels, nur flach auf dem Feld; die Steine zeigen dabei nur Farben, keine Zahlen (eigene Bestenliste). Gewertet wird wie im Tagesspiel: 1.000 + Combo-Punkte, −50 je Zug über Par, +100 je Zug unter Par, −150 je Tipp, dazu ein Zeitbonus. Eigene Bestenliste je Größe.</li>
+            <li data-feat="training"><b>🎯 Training</b> – ohne Zug-Limit und ohne Wertung. Feldgröße (4×4, 6×6, 9×9) und Schwierigkeit (Leicht/Mittel/Schwer) wählst du selbst; nach jedem gelösten Rätsel kommt sofort das nächste. Ideal zum Üben.</li>
+            <li data-feat="blitz"><b>⚡ Blitz</b> – 3 Minuten auf 4×4 oder 6×6: Löse so viele Rätsel wie möglich. Die Rätsel werden langsam schwerer, jedes gelöste bringt Punkte (in Par doppelt), dazu Combo-Punkte. Wenn die Zeit abläuft, zählt dein Punktestand für die Bestenliste.</li>
+          </ul>
+          <p><b>👀 Vorschau:</b> Schon beim Ziehen leuchtet grün auf, welche Reihen, Spalten und Blöcke durch diese Drehung fertig würden – oben steht, wie viele (z. B. „+2 ✓“). Lass los, wenn es passt.</p>
+          <p><b>🎯 Faires Par:</b> Jedes Rätsel wird beim Erzeugen auf kürzere Wege geprüft (4×4 vollständig, 6×6 bis 5 Züge, 9×9 bis 4 Züge) – Par ist also wirklich die Zahl der Züge, die du brauchst.</p>
+          <p><b>⚙️ Zacki:</b> Das kleine Zahnrad sitzt im Menü über den Steinen, rollt ab und zu ins Spiel, dreht sich mit und freut sich über fertige Reihen und Combos. <b>Tipp ihn an</b> – er kichert und dreht sich (fünfmal schnell: ihm wird schwindelig), <b>wisch über ihn</b> zum Streicheln. Wenn du nicht weiterkommst, lugt er vom Rand herein und zeigt auf die Reihe oder Spalte. Er begrüßt dich je nach Tageszeit, tanzt bei Rekorden, freut sich über neue Outfits und merkt, wenn du länger weg warst. Abschaltbar in ⚙.</p>
+          <p><b>💡 Tipps:</b> Du hast einen Vorrat von bis zu <b>5 Tipps</b>. Jeder verbrauchte Tipp lädt sich nach <b>10 Minuten</b> wieder auf; in der App gibt ein freiwilliges Video sofort <b>+1 Tipp</b>. Im Tagesspiel kostet ein Tipp zusätzlich Punkte, in Etappen bringt er höchstens ★★.</p>
+          <p><b>✨ Hinweis:</b> Machst du 10 Sekunden keinen Zug, leuchtet die Reihe oder Spalte kurz auf, die als Nächstes sinnvoll ist – kostenlos, ohne Richtung. In ⚙ abschaltbar.</p>
+          <p><b>🎬 Rettung:</b> Keine Züge mehr? Ein freiwilliges Video gibt 5 Extra-Züge (einmal pro Runde, nicht im Tagesspiel).</p>
+          <p><b>🏆 Bestenliste:</b> Top 10 in Klassisch<span data-feat="blitz"> und Blitz</span> je Feldgröße. Beim <b>Tagesspiel</b> gibt es <b>Heute</b>, <b>Woche</b> (alle Tage zusammengezählt) und <b>All the best</b>; <b>🗓 Meine Tage</b> zeigt alle deine Tagesspiele, Klassisch- und Blitz-Runden Tag für Tag – mit deinem <b>Spielernamen</b>. Name und deine einmalige <b>Spieler-ID</b> findest du in ⚙. Weltweite Ranglisten über Google Play Games folgen mit einem Update.</p>
+        </section>
+        <section id="hSerie"><h3>🔥 Serie</h3>
+          <p>Spiel jeden Tag das <b>Tagesspiel</b> (die erste, gewertete Runde zählt) – dann wächst deine Serie um einen Tag. Die Flamme oben zeigt sie: farbig = heute gesichert, grau = heute noch offen.</p>
+          <p><b>🛡 Serienschutz:</b> Verpasst du einen Tag, rettet ein Schutz die Serie automatisch. Alle 7 Serientage gibt es einen gratis, zusätzlich einen pro Tag per freiwilligem Video (höchstens 2 auf Vorrat).</p>
+          <p><b>Meilensteine:</b> Bei 3, 7, 14, 30, 50 und 100 Tagen gibt es ein Abzeichen und ein neues Design (Kreidetafel, Kupfer, Lagune, Tresor, Platin, Supernova) – rein optisch.</p>
+          <p><b>🎨 Sammlung</b> (⚙ → Design oder 🔥 → Sammlung): 23 Designs, jedes mit eigenen Farben, Hintergrund und eigener Stein-Oberfläche – Messing, Mosaik, Jade, Terrazzo, Schallplatte, Polarlicht, Bernstein, Sternwarte, Porzellan und Zifferblatt (römische Ziffern) für die 10 Welten; Blaupause für <span data-feat="blitz">10 Rätsel in einer Blitz-Runde</span><span data-feat="noblitz">10 gelöste Klassisch-Rätsel</span>; Holzintarsie für ein gelöstes Klassisch 9×9; Zeitung für 25 Tagesspiele; Lebkuchen im Dezember, Sekt an Silvester, Ostereier an Ostern. Freigeschaltet bleibt freigeschaltet.</p>
+          <p><b>🔔 Erinnerung:</b> In der App erinnert dich abends eine Benachrichtigung, falls die Serie noch offen ist (in ⚙ abschaltbar).</p>
+        </section>
+        <section id="hFreunde"><h3>Freunde, Duelle &amp; Profil</h3>
+          <p><b>👥 Freunde</b> (Menü-Stein oder 👥 oben): Jeder hat einen Freundescode wie <b>DREH-7K3D9Q</b> – teilen, eintippen oder als QR-Code scannen. In der Freundesliste siehst du Serie, Etappen-Sterne und Klassisch-Rekorde deiner Freunde, dazu eine eigene Freundes-Rangliste fürs Tagesspiel.</p>
+          <p><b>⚔️ Duelle:</b> Tippe bei einem Freund auf ⚔️ und wähle eine deiner freigeschalteten Größen. Ihr beide bekommt <b>genau dasselbe Klassisch-Rätsel</b> – wer mehr Punkte holt, gewinnt. Ein Duell gilt 3 Tage; Siege zählen für das Abzeichen „Herausforderer“. Nach dem Duell gibt es eine Revanche.</p>
+          <p><b>👤 Profil</b> (dein Bild oben links): Statistiken, Vitrine mit deinen Abzeichen und beste Platzierungen. Unter <b>✏ Anpassen</b> wählst du Zacki-Outfit, Rahmen und Titel – alles rein optisch.</p>
+          <p><b>🏅 Abzeichen:</b> 25 Abzeichen für Serie, Combos, Etappen, Klassisch, Tagesspiele, Sammeln und Freunde – mit Fortschrittsbalken in der Sammlung (Reiter 🏅). Neues ist mit einem roten Punkt markiert.</p>
+          <p><b>🎁 Täglicher Bonus:</b> Einmal pro Tag etwas abholen – Tipps, Serienschutz, Rahmen, Titel und am 7. Tag jeder Woche ein Zacki-Outfit. Ein verpasster Tag pausiert nur, nichts geht verloren.</p>
+        </section>
+        <section id="hTipps"><h3>Tipps</h3>
+          <ul>
+            <li>Schau zuerst auf die <b>Blöcke</b>: Eine Reihe zu drehen ändert die Reihe selbst nie – nur Spalten und Blöcke.</li>
+            <li>Eine Zahl doppelt in einer Spalte? Dreh eine der beiden <b>Reihen</b>, um sie auseinanderzubringen.</li>
+            <li>Während du ziehst, zeigen die Marken schon das Ergebnis – zieh ruhig hin und her, bevor du loslässt.</li>
+            <li>Spar dir den letzten Zug für eine große <b>Combo</b> auf: viele Einheiten auf einmal bringen am meisten.</li>
+            <li>🎵 DREHWERK klingt wie ein Uhrwerk: Beim Ziehen hörst du jeden Zahn der Zahnräder greifen, nach dem Loslassen laufen sie nach und rasten ein, fertige Reihen, Spalten und Blöcke läuten wie eine Spieluhr. Die Musik ist ein Uhrwerk-Walzer im Dreivierteltakt: Die Melodie wechselt mit jedem Durchgang: erst gepfiffen (warm, mit leichtem Vibrato), dann leise Celesta, dann eine Runde nur Gitarre – so wird es nie aufdringlich. Je weiter du kommst, desto mehr Schichten kommen dazu; Boss-Etappen haben ein eigenes, dunkleres Stück.</li>
+          </ul>
+        </section>
+        <section id="hNeu"><h3>Neuigkeiten</h3><div id="helpChangelog"></div></section>
+      </div>
+      <div class="helpclose"><button class="btn" id="closeHelp">VERSTANDEN</button></div>
+    </div>
+    <div class="overlay hidden" id="scoresOv">
+      <h2>🏆 BESTENLISTE</h2>
+      <div class="tabs"><button id="tabClassic">🧩 Klassisch</button><button id="tabEndless" class="on">⚡ Blitz</button><button id="tabDaily">📅 Tagesspiel</button><button id="tabMine">🗓 Meine Tage</button><button id="tabFriends">👥 Freunde</button></div>
+      <div class="subtabs" id="periodTabs" style="display:none"><button data-p="day">Heute</button><button data-p="week">Woche</button><button data-p="all">All the best</button></div>
+      <div class="subtabs" id="sizeTabs"><button data-n="4">4×4</button><button data-n="6">6×6</button><button data-n="8">8×8</button><button data-n="9">9×9</button><button data-n="104" class="fc">🎨 4×4</button><button data-n="106" class="fc">🎨 6×6</button><button data-n="108" class="fc">🎨 8×8</button><button data-n="109" class="fc">🎨 9×9</button></div>
+      <p class="hint" id="periodInfo" style="display:none;margin:0"></p>
+      <div id="dailyStats" class="statsrow" style="display:none"></div>
+      <table class="scores" id="scoresTable"></table>
+      <p class="hint" id="scoresEmpty" style="display:none"></p>
+      <button class="btn lvl" id="gamesBoard" style="display:none">🌍 WELTWEITE RANGLISTE</button>
+      <button class="btn alt" id="closeScores">SCHLIESSEN</button>
+    </div>
+  </div>
+  <div class="sidecol">
+    <div class="tools" id="tools">
+      <button id="undoBtn" title="Letzten Zug zurücknehmen (Z) – zählt als Zug">↶ Zurück</button>
+      <button id="resetBtn" title="Rätsel neu beginnen (R)">⟲ Neustart</button>
+      <button id="hintBtn" title="Tipp (H)">💡 Tipp</button>
+      <button id="shuffleBtn" title="Neues Rätsel in derselben Größe (N)" style="display:none">🔀 Neu</button>
+    </div>
+    <div class="infobar" id="infobar"></div>
+  </div>
+  </div>
+  <footer>DREHWERK v3.12.1 · Build 34 · david.digital · <a href="datenschutz.html" style="color:inherit">Datenschutz</a> · <a href="impressum.html" style="color:inherit">Impressum</a></footer>
+</div>
+<script>
+<!-- @include i18n -->
+</script>
+<script>
+(()=>{
+<!-- @include app -->
+})();
+</script>
+</body>
+</html>

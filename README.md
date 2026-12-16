@@ -1,62 +1,50 @@
 # DREHWERK
 
-Sudoku trifft Zauberwürfel – ein Rätselspiel von david.digital.
+Sudoku trifft Zauberwürfel – ein Rätselspiel von david.digital, gestaltet nach dem Vorbild von [KIPPWERK](https://github.com/Benlukan/kippwerk).
 Jede Reihe, jede Spalte und jeder Block muss jede Zahl genau einmal enthalten. Du schreibst aber keine Zahlen ein, sondern **drehst ganze Reihen und Spalten ringförmig** – wie die Scheiben eines Zauberwürfels.
 
-**Web-Version:** https://benlukan.github.io/drehwerk/
+**Web-Version:** https://benlukan.github.io/drehwerk/ (GitHub Pages muss einmalig aktiviert sein: Settings → Pages → Source „GitHub Actions“)
 
 ## Modi
-- **Tagesrätsel** – jeden Tag dasselbe Rätsel für alle (6×6, sonntags 9×9), Ergebnis als Emoji-Zeile teilen
-- **Stufen** – Stufe 1–5: 4×4, Stufe 6–14: 6×6, ab 15: 9×9; Par steigt mit
-- **Freies Spiel** – 4×4, 6×6 oder 9×9, jedes Mal neu gemischt
+- **📅 Tagesspiel** – jeden Tag dasselbe Rätsel für alle (6×6, sonntags 9×9), Wechsel um 9:00 Uhr; Punkte mit Zeitbonus, Raster zum Teilen, Serie
+- **🗺 Etappen** – 100 Etappen in 10 Welten (4×4 → 6×6 → 9×9), Zug-Limit, 1–3 Sterne, Boss je Welt
+- **🧩 Klassisch** – ein Rätsel auf 4×4/6×6/9×9, ohne Zug-Limit, Punkte wie im Tagesspiel; Bestenliste je Größe
+- **🎯 Training** – ohne Zug-Limit und Wertung, 4×4/6×6/9×9, Leicht/Mittel/Schwer
+- **⚡ Blitz** – 3 Minuten, so viele Rätsel wie möglich, 4×4 oder 6×6; Bestenliste je Größe
 
-**Par** = Anzahl Drehungen, mit denen das Rätsel gemischt wurde. ★★★ in Par ohne Tipp, ★★ bis doppeltes Par, sonst ★.
-**Tipp** zeigt immer die nächste Drehung vom aktuellen Stand aus – auf dem kürzesten bekannten Weg zur Lösung.
-
-Einstellungen (⚙): Ton, Vibration, Animationstempo, Farben (Bunt/Farbsicher/Grau), Zahlen an/aus, Fortschritts-Anzeige, Stufen zurücksetzen.
-
-Steuerung: Ziehen mit Finger/Maus · am PC Feld anklicken + Pfeiltasten (Umschalt+Pfeil = Auswahl bewegen), Z = zurück, R = Neustart, H = Tipp, Esc = Menü.
-
-## Werbung (nur Android-/iOS-App)
-Google AdMob über `@capacitor-community/admob`. Die Web-Version und das Tagesrätsel bleiben werbefrei, Banner gibt es keine.
-- **Tipps:** 1 Tipp pro Rätsel gratis, jeder weitere per freiwilligem Belohnungs-Video. Ist kein Video verfügbar (offline), gibt es den Tipp gratis.
-- **Vollbild-Werbung:** nach jedem 3. gelösten Rätsel beim Weiterklicken, in den Stufen erst ab Stufe 5, nie während eines Rätsels.
-- **Einwilligung:** Googles Einwilligungsfenster (UMP, zertifizierte CMP) beim ersten Start; Änderung über „Werbe-Einstellungen“ im Menü. iOS fragt zusätzlich nach Tracking (ATT).
-
-Aktuell laufen **Google-Test-IDs**. Für echte Werbung:
-1. AdMob-Konto anlegen, zwei Apps (Android + iOS) und je zwei Werbeblöcke anlegen (Interstitial, Rewarded).
-2. App-IDs eintragen: `android/app/src/main/res/values/strings.xml` (`admob_app_id`) und `ios/App/App/Info.plist` (`GADApplicationIdentifier`).
-3. Werbeblock-IDs in `www/index.html` → `const ADS` eintragen und `testing:false` setzen.
-4. In AdMob die Datenschutz-Meldung (DSGVO) für die Apps veröffentlichen, sonst erscheint kein Einwilligungsfenster.
-5. `app-ads.txt` auf der Entwickler-Website hinterlegen.
-6. Play Console: „Enthält Werbung: Ja“; Datensicherheit: Geräte-IDs (Werbe-ID) erhoben und geteilt, Zweck Werbung. Datenschutzerklärung: `www/datenschutz.html` (Name/Adresse/E-Mail eintragen).
+**Par** = Anzahl Drehungen, mit denen gemischt wurde. **Combos**: mehrere Reihen/Spalten/Blöcke mit einem Zug fertig. **Tipp** zeigt immer die nächste Drehung vom aktuellen Stand aus.
 
 ## Projektstruktur
 | Pfad | Inhalt |
 |---|---|
-| `www/` | Das komplette Spiel (eine HTML-Datei) + PWA-Manifest und Service Worker |
-| `android/`, `ios/` | Native Capacitor-Projekte |
-| `assets/` | Quellbilder für App-Icon und Splash (`npm run icons`) |
-| `.github/workflows/` | Automatische Builds: APK, iOS-IPA, GitHub Pages |
+| `src/` | **Quellcode** (Module) – hier wird bearbeitet, siehe [docs/architektur.md](docs/architektur.md) |
+| `www/` | Gebaute Web-App (`index.html` aus `src/`), Rechtstexte, PWA-Dateien |
+| `android/`, `ios/` | Native Capacitor-Projekte (Vibrations-Plugin `KwVibe`, Vollbild) |
+| `tools/build.mjs` | baut `www/index.html` (`npm run build`, Prüfung: `npm run build:check`) |
+| `docs/` | Aufbau, Play-Games-Einrichtung |
+| `.github/workflows/` | Builds: APK/AAB, iOS-IPA (optional), GitHub Pages |
+
+Nach Änderungen in `src/` immer `npm run build` und `www/index.html` mit committen – die CI prüft das.
 
 ## Builds
-Jeder Push auf `main` baut automatisch – Ergebnisse unter **Actions → letzter Lauf → Artifacts**.
-Ein Tag `v*` (z. B. `v1.0.0`) erstellt zusätzlich ein GitHub-Release mit den Dateien.
+Jeder Push auf `main` baut automatisch – **Actions → letzter Lauf → Artifacts**, zusätzlich als GitHub-Release.
+- `DREHWERK.apk` – Testversion zum direkten Installieren
+- `DREHWERK-release.apk` / `DREHWERK-playstore.aab` – mit Release-Schlüssel (Secrets sind hinterlegt)
+- iOS (unsigniert) nur bei manuellem Start: Actions → „Apps bauen“ → Run workflow → „iOS-Build mitbauen“
 
-- `DREHWERK.apk` – direkt auf Android installierbar (Installation aus unbekannten Quellen erlauben)
-- `DREHWERK-unsigned.ipa` – unsigniert; per Sideloadly/AltStore mit eigener Apple-ID installierbar
-- `DREHWERK-playstore.aab` – nur wenn Release-Secrets gesetzt sind
+## Werbung (nur App)
+Google AdMob, **noch Test-IDs** (`src/js/app/01-ads.js`, `ADS_CONFIG`). Tagesspiel und Web bleiben werbefrei.
+Banner unten (Menü, Etappen, Bestenliste, Ergebnis, im Spiel – Bildschirme rücken nach oben) · Tipp-Vorrat 5 (lädt alle 10 min einen nach, Video = +1 sofort) · Rettung (+5 Züge) nur per Video · Vollbild-Werbung zwischen den Runden nach jeder 3. Runde (Etappen erst ab 1-5). Keine Extra-Leben (seit v3.1).
+Für echte Werbung: AdMob-Apps + Werbeblöcke anlegen → IDs in `ADS_CONFIG` und App-ID in `android/app/src/main/res/values/strings.xml` bzw. `ios/App/App/Info.plist`, `testing:false` erst zum öffentlichen Start, `app-ads.txt` hinterlegen.
 
-### Play-Store-Signatur (optional)
-Repository-Secrets anlegen: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+## Freunde & Duelle (Firebase)
+Wie KIPPWERK: Firebase REST ohne SDK (`src/js/app/24g-friends.js`). Solange `FB={key:'',pid:''}` leer ist, zeigt 👥 „bald verfügbar“.
+Einrichten: Firebase-Projekt „drehwerk“ → Firestore (europe-west3) → Authentication: **Anonym** aktivieren → Web-App anlegen → **Web-API-Schlüssel** und **Projekt-ID** in `FB` eintragen → Regeln aus `firestore.rules` veröffentlichen. Einladungslinks zeigen auf `https://daviddigital-de.github.io/drehwerk/f/?c=…` (GitHub Pages).
+QR-Scan: Android über Google Code Scanner (`@capacitor-mlkit/barcode-scanning`, keine Kamera-Berechtigung); iPhone: Code eintippen.
 
-### Lokal entwickeln
-```bash
-npm install
-npx cap sync
-npx cap open android   # Android Studio
-npx cap open ios       # Xcode (macOS)
-```
+## Tests
+`npm test` = Build-Prüfung + `tests/run.mjs` (12 Spieltests) + `tests/friends.mjs` (Freunde/Duelle mit Firebase-Attrappe, zwei Spieler). Playwright 1.63.0.
+`node tools/hoerprobe.mjs` rendert eine Musik-Hörprobe (WAV, offline).
 
 ## Version
-Aktuell **v1.2.0 · Build 4** – siehe [CHANGELOG.md](CHANGELOG.md). Bei jeder Auslieferung Version + Build hochzählen in: `www/index.html` (Footer), `package.json`, `android/app/build.gradle`, `ios/App/App.xcodeproj/project.pbxproj`, `www/sw.js` (Cache-Name).
+Aktuell **v3.12.1 · Build 34** – siehe [CHANGELOG.md](CHANGELOG.md). Bei jeder Auslieferung hochzählen in: Footer in `src/index.html`, `package.json`, `android/app/build.gradle` (`versionCode`!), `ios/App/App.xcodeproj/project.pbxproj`, `www/sw.js` (Cache-Name), Neuigkeiten in `src/js/app/22-help-settings-ui.js` (+ `CHANGES_EN`), `CHANGELOG.md`.

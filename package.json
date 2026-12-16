@@ -1,24 +1,33 @@
 {
   "name": "drehwerk",
-  "version": "1.2.0",
+  "version": "3.12.1",
   "private": true,
   "description": "DREHWERK – Sudoku trifft Zauberwürfel",
   "scripts": {
-    "sync": "cap sync",
-    "android": "cap sync android && cd android && ./gradlew assembleDebug",
-    "icons": "capacitor-assets generate --iconBackgroundColor '#0d0f1a' --iconBackgroundColorDark '#0d0f1a' --splashBackgroundColor '#0d0f1a' --splashBackgroundColorDark '#0d0f1a'"
+    "build": "node tools/build.mjs",
+    "build:check": "node tools/build.mjs --check",
+    "sync": "node tools/build.mjs && cap sync",
+    "android": "node tools/build.mjs && cap sync android && cd android && ./gradlew assembleDebug",
+    "icons": "capacitor-assets generate --iconBackgroundColor '#0d0f1a' --iconBackgroundColorDark '#0d0f1a' --splashBackgroundColor '#0d0f1a' --splashBackgroundColorDark '#0d0f1a'",
+    "postinstall": "patch-package",
+    "test": "node tools/build.mjs --check && node tests/run.mjs && node tests/friends.mjs"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.3.0",
+    "@capacitor-mlkit/barcode-scanning": "8.2.2",
     "@capacitor/android": "^8.6.0",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.0",
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/ios": "^8.6.0",
-    "@capacitor/share": "^8.0.3"
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/share": "^8.0.3",
+    "@idleflowgames/capacitor-play-games": "^0.3.3"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^8.6.0"
+    "@capacitor/cli": "^8.6.0",
+    "patch-package": "^8.0.1",
+    "playwright": "^1.63.0"
   }
 }

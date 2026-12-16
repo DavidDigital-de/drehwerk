@@ -1,0 +1,45 @@
+/* ---------- Freunde (v2.3) ---------- */
+#friendsOv{gap:10px}
+.fr-body{width:min(100%,420px);display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.fr-body .stk-card{width:100%;box-sizing:border-box}
+.fr-body .hint{margin:4px 0;text-align:center}
+.fr-code{text-align:center}
+.fr-code b{display:block;font:700 26px "Space Grotesk",sans-serif;letter-spacing:.08em;color:var(--c3);margin:2px 0 8px}
+.fr-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.btn.sm{padding:7px 14px;font-size:13px;border-radius:10px}
+.fr-add{display:flex;gap:6px}
+.fr-add input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font:600 14px "Space Grotesk",sans-serif;text-transform:uppercase}
+.fr-add input::placeholder{text-transform:none;color:var(--muted)}
+.fr-add input:focus{outline:none;border-color:var(--c3)}
+.fr-h{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:8px 2px 0;text-align:left}
+.fr-row{display:flex;align-items:center;gap:10px;padding:7px 4px;text-align:left}
+.fr-body>.fr-row{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stk-card .fr-row+.fr-row{border-top:1px solid var(--line)}
+.fr-row.me{background:color-mix(in srgb,var(--c3) 14%,transparent);border-radius:8px}
+.fr-in{border-color:var(--c3)!important}
+.fr-ava{width:28px;height:28px;border-radius:9px;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.fr-n{flex:1;min-width:0;display:flex;flex-direction:column}
+.fr-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-n small{color:var(--muted);font-size:12px}
+.fr-rk{width:26px;text-align:center;font-weight:700;flex:none}
+.fr-v{font-variant-numeric:tabular-nums}.fr-v small{color:var(--muted);font-weight:400}
+.fr-ib{background:none;border:1px solid var(--line);color:var(--text);border-radius:9px;min-width:34px;height:34px;font-size:15px;cursor:pointer;flex:none}
+.fr-ib.rm{color:var(--muted);font-size:13px}
+.fr-ib.rm.arm{border-color:#ff5d73;color:#ff5d73;padding:0 8px;font-size:12px}
+.fr-rt{flex-wrap:wrap;justify-content:center}
+.fr-ok{color:var(--c2);font-weight:700;font-size:13px}.fr-bad{color:#ff5d73;font-weight:700;font-size:13px}
+.fr-ch .fr-btns{justify-content:flex-end}
+/* Hinweis im Menü (überholt / Herausforderung) */
+.frnote{display:flex;align-items:center;gap:8px;width:min(100%,420px);box-sizing:border-box;background:var(--panel);border:1px solid var(--c1);border-radius:14px;padding:8px 10px;margin:4px auto 0;animation:frIn .35s ease}
+.frnote.good{border-color:var(--c2)}
+.frnote[hidden]{display:none}
+.fn-ic{font-size:20px;flex:none}
+.fn-t{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px;text-align:left}
+.fn-t small{color:var(--muted);font-size:11px}
+@keyframes frIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.fr-body .stk-card .fr-n small,.fr-body .stk-card .fr-row>small{display:block;text-transform:none;letter-spacing:0;font-size:12px;margin:0;color:var(--muted)}
+.fr-ch .fr-n{display:block}.fr-ch .fr-n b{display:inline}
+#frTabs button{white-space:nowrap;padding:8px 11px}
+.fr-qr{width:150px;height:150px;margin:2px auto 6px;background:#fff;border-radius:12px;padding:6px;box-sizing:border-box}
+.fr-qr svg{width:100%;height:100%;display:block}
+#duelRes{margin:6px auto 10px}
