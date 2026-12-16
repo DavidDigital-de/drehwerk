@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DREHWERK – Freundescode</title><meta name="robots" content="noindex">
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0d0f1a;color:#eef1ff;font:16px/1.5 system-ui,sans-serif;text-align:center}
+main{padding:24px;max-width:420px}h1{letter-spacing:.14em;font-size:30px;margin:0 0 4px}h1 span{color:#4cc3ff}p{color:#9aa3c7}
+.code{display:inline-block;margin:14px 0;padding:10px 18px;border-radius:14px;background:#1a1f35;border:1px solid #2c3458;font:700 26px/1.2 ui-monospace,monospace;letter-spacing:.08em;color:#4cc3ff}
+a.btn{display:inline-block;margin-top:10px;padding:12px 22px;border-radius:14px;background:#4cc3ff;color:#0d0f1a;font-weight:700;text-decoration:none}
+small{display:block;margin-top:18px;color:#6b739a}</style></head>
+<body><main>
+<h1>DREH<span>WERK</span></h1>
+<p id="t1">Du wurdest zu DREHWERK eingeladen! Hol dir das Spiel und gib in der App unter 👥 Freunde diesen Code ein:</p>
+<div class="code" id="code">DREH-······</div><br>
+<a class="btn" id="dl" href="https://play.google.com/store/apps/details?id=de.daviddigital.drehwerk">Im Play Store laden</a>
+<small id="t2">Schon installiert? Öffne DREHWERK → 👥 → Code eingeben oder 📷 QR scannen.</small>
+</main>
+<script>
+var c=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,6);
+if(c.length===6)document.getElementById('code').textContent='DREH-'+c;
+if(!/^de/i.test(navigator.language||'')){document.documentElement.lang='en';
+ document.getElementById('t1').textContent='You have been invited to DREHWERK! Get the game and enter this code in the app under 👥 Friends:';
+ document.getElementById('dl').textContent='Get it on Google Play';
+ document.getElementById('t2').textContent='Already installed? Open DREHWERK → 👥 → enter code or 📷 scan QR.'}
+</script></body></html>

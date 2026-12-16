@@ -1,0 +1,35 @@
+/* ---------- Zacki, das Zahnrad (Maskottchen) ---------- */
+.zacki{position:fixed;left:0;top:0;width:56px;height:56px;pointer-events:none;z-index:9;will-change:transform;transition:opacity .25s}
+.zacki.hidden{opacity:0}.zacki.top{z-index:11}
+.zacki svg{display:block;width:56px;height:56px;overflow:visible;filter:drop-shadow(0 3px 4px #0008)}
+.z-in{width:100%;height:100%;transform-origin:50% 100%;animation:zBob 2.6s ease-in-out infinite}
+.z-gear{transform-box:fill-box;transform-origin:50% 50%}
+.z-pupils{transition:transform .25s ease-out}
+.z-lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:zBlink 4.1s infinite}
+.zacki.jump .z-in{animation:zJump .55s ease-out}
+.zacki.spin .z-in{animation:zSpin .9s ease-in-out}
+.zacki.shake .z-in{animation:zShake .5s linear 2}
+.z-bubble{position:absolute;left:50%;bottom:100%;transform:translate(-50%,6px) scale(.4);opacity:0;white-space:nowrap;
+  background:#fff;color:#1b1430;font:700 12px "Space Grotesk",system-ui,sans-serif;padding:5px 9px;border-radius:12px;box-shadow:0 3px 10px #0006;transition:all .2s}
+.z-bubble::after{content:"";position:absolute;left:50%;top:100%;border:6px solid transparent;border-top-color:#fff;transform:translateX(-50%)}
+.z-bubble.on{opacity:1;transform:translate(-50%,-4px) scale(1)}
+@keyframes zBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes zBlink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
+@keyframes zJump{0%{transform:translateY(0)}35%{transform:translateY(-16px) scale(1.06,.96)}70%{transform:translateY(0) scale(1.08,.9)}100%{transform:none}}
+@keyframes zSpin{0%{transform:none}40%{transform:translateY(-22px) rotate(180deg)}80%{transform:translateY(0) rotate(360deg)}100%{transform:rotate(360deg)}}
+@keyframes zShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px) rotate(-4deg)}75%{transform:translateX(2px) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.zacki{display:none}}
+/* v3.3: Zacki zum Antippen und Streicheln (nur, wenn er sitzt – nie über dem Spielfeld) */
+.zacki:not(.hidden) .z-in{pointer-events:auto;cursor:pointer;touch-action:none}
+.zacki.dance .z-in{animation:zDance 1.8s ease-in-out}
+.zacki.dizzy .z-in{animation:zDizzy 1.5s ease-in-out}
+.zacki.pet .z-in{animation:zPet .9s ease-in-out}
+.z-spark{position:fixed;z-index:12;pointer-events:none;font-size:16px;animation:zSpark 1.4s ease-out forwards}
+@keyframes zDance{0%,100%{transform:none}15%{transform:translateY(-10px) rotate(-14deg)}30%{transform:translateY(0) rotate(0)}45%{transform:translateY(-10px) rotate(14deg)}60%{transform:none}75%{transform:translateY(-16px) rotate(360deg)}}
+@keyframes zDizzy{0%{transform:none}20%{transform:rotate(25deg) translateX(3px)}40%{transform:rotate(-25deg) translateX(-3px)}60%{transform:rotate(15deg)}80%{transform:rotate(-8deg)}100%{transform:none}}
+@keyframes zPet{0%,100%{transform:none}30%{transform:scale(1.1,.9)}60%{transform:scale(.95,1.06)}}
+@keyframes zSpark{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-46px) scale(1.1)}}
+.zacki.peek .z-in{pointer-events:none}
+.zacki.peekr .z-bubble{left:auto;right:55%;transform:translate(0,6px) scale(.4)}
+.zacki.peekr .z-bubble.on{transform:translate(0,-4px) scale(1)}
+.zacki.peekr .z-bubble::after{left:auto;right:6px;transform:none}

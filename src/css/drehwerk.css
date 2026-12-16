@@ -1,0 +1,154 @@
+/* ---------- DREHWERK: Ergänzungen zum KIPPWERK-Design ---------- */
+/* 9 Zahlen = 9 Farben (c0–c5 wie KIPPWERK, dazu c6–c8) */
+:root{--c6:#f772d0;--c7:#a3e05a;--c8:#6c8cff}
+body.pal-cb{--c6:#ffffff;--c7:#8c8c8c;--c8:#d1b38a}
+body.pal-mono{--c0:#c9cde6;--c1:#c9cde6;--c2:#c9cde6;--c3:#c9cde6;--c4:#c9cde6;--c5:#c9cde6;--c6:#c9cde6;--c7:#c9cde6;--c8:#c9cde6}
+/* Logo-Farben im Menü und in Abzeichen bleiben auch bei „Grau“ bunt */
+body.pal-mono .hmenu,body.pal-mono .home,body.pal-mono .ib-dots,body.pal-mono .ccs,body.pal-mono .help .sw:not(.num),body.pal-mono .ib-legend,body.pal-mono h1,body.pal-mono .hero-word{--c0:#ff5d73;--c1:#ffc145;--c2:#3ddc97;--c3:#4cc9f0;--c4:#b57bff}
+h1 span,.hero-word span{color:var(--c1)}
+
+/* Spielfeld: Canvas statt DOM-Steine */
+.board{padding:0;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;border-radius:inherit}
+#cv.dragging{cursor:grabbing}
+.board .float{transform:translate(-50%,-50%)}
+.board .pt{margin:-4px 0 0 -4px}
+.stat b.warn{color:#ff7a8a}
+.levelbar{display:block}
+
+/* Werkzeuge unter dem Feld */
+.sidecol{display:contents}
+.tools{width:var(--W);display:flex;gap:8px}
+.tools button{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;height:clamp(40px,5.4vh,48px);
+  font:700 clamp(13px,3.6vw,15px) "Space Grotesk",sans-serif;letter-spacing:.03em;cursor:pointer}
+.tools button:disabled{opacity:.4;cursor:default}
+.tools button:not(:disabled):hover{border-color:var(--c3)}
+#hintBtn:not(:disabled){border-color:color-mix(in srgb,var(--c1) 55%,var(--line))}
+
+/* Fortschritt in der Info-Leiste */
+.pgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.pg{font-size:12px;color:var(--muted);display:grid;grid-template-columns:1fr auto;gap:2px 6px;align-items:center}
+.pg b{color:var(--text);font-variant-numeric:tabular-nums;font-size:14px}
+.pg .bar{grid-column:1/-1;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.pg .bar i{display:block;height:100%;background:var(--c3);transition:width .25s}
+.pg.ok b{color:var(--c2)}.pg.ok .bar i{background:var(--c2)}
+.ib-goal span:first-child{color:var(--c1);letter-spacing:-.05em;min-width:42px}
+
+/* Etappen-Ziele (Start-/Ergebnisbildschirm) */
+.goals .gs{color:var(--c1);display:inline-block;min-width:44px;text-align:right;letter-spacing:-.04em}
+
+/* Hilfe: Farbreihe */
+.swrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.help .sw.num{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:700;color:#0009}
+body.nonum .help .sw.num{color:transparent}
+
+/* Coach ohne Maskottchen */
+.ct-ico{font-size:28px;line-height:1;flex:none}
+
+/* Hauptmenü: 3×3-Schieberaster wie das App-Symbol – Reihen und Spalten lassen sich wie im Spiel ringförmig schieben, die Mitte ist gewählt */
+#homeTiles{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.2vh,12px)}
+#homeTiles .hl,.crossbtns,.home-size{display:none!important}
+.crosswrap{width:clamp(220px,min(80vw,33vh),320px);aspect-ratio:1;transition:transform .12s linear}
+#crossCv{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.crossinfo{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-height:56px}
+.crossinfo b{font-size:clamp(16px,4.6vw,19px);color:var(--c,var(--text))}
+.crossinfo small{font-size:clamp(11.5px,3.2vw,13px);color:var(--muted);line-height:1.3}
+.crossinfo .hbar{width:140px;height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:3px}
+.crossinfo .hbar i{display:block;height:100%;background:var(--c1)}
+.btn.crossgo{background:var(--c,var(--c1));min-width:200px;margin-top:2px}
+.crosshint{font-size:11px;color:var(--muted);opacity:.7}
+
+/* Platz für die Werkzeugleiste: Spielfeld etwas kleiner (hohe Displays) */
+@media (max-aspect-ratio:3/4){
+  body{--W:min(94vw,640px,calc(100vh - 500px - var(--ad,0px)));--W:min(94vw,640px,calc(100dvh - 500px - var(--ad,0px)))}
+  .tools{width:max(var(--W),min(94vw,560px))}
+}
+@media (max-height:740px) and (max-aspect-ratio:3/4){body{--W:min(94vw,640px,calc(100vh - 435px - var(--ad,0px)));--W:min(94vw,640px,calc(100dvh - 435px - var(--ad,0px)))}.tools{width:min(94vw,560px)}}
+@media (min-width:600px) and (max-aspect-ratio:3/4){body{--W:min(640px,calc(100vh - 550px - var(--ad,0px)));--W:min(640px,calc(100dvh - 550px - var(--ad,0px)))}}
+@media (min-aspect-ratio:1/1) and (min-width:760px) and (min-height:520px){
+  .sidecol{display:flex;flex-direction:column;gap:8px;width:300px}
+  .sidecol .infobar,.sidecol .tools{width:300px}
+}
+/* mittlere Formate (Infoleiste ausgeblendet): Werkzeuge direkt unter dem Feld */
+@media (min-aspect-ratio:3/4) and (max-aspect-ratio:1/1){body{--W:min(92vw,560px,calc(100vh - 360px - var(--ad,0px)));--W:min(92vw,560px,calc(100dvh - 360px - var(--ad,0px)))}}
+.set .sd{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:2px;letter-spacing:0;text-transform:none}
+/* kleine Displays: Combo-Leiste ausblenden (Fortschritt bleibt) → größeres Spielfeld */
+@media (max-height:780px) and (max-aspect-ratio:3/4){
+  .infobar .cbox{display:none!important}
+  body{--W:min(94vw,640px,calc(100vh - 360px - var(--ad,0px)));--W:min(94vw,640px,calc(100dvh - 360px - var(--ad,0px)))}
+}
+.tools button{white-space:nowrap}
+@media (min-aspect-ratio:1/1) and (min-width:760px) and (min-height:520px){.sidecol .tools button{font-size:13px}}
+/* Schiebe-Kreuz braucht mehr Höhe als die KIPPWERK-Steine: oberer Bereich etwas kompakter */
+.home-upper{min-height:calc(40vh - 70px);min-height:calc(40dvh - 70px)}
+#homeTiles{margin-top:clamp(8px,1.6vh,20px)}
+.home-size{margin-top:clamp(10px,2vh,20px)}
+
+/* Tipp-Vorrat in der Info-Leiste */
+.hpbar{display:flex;gap:6px;align-items:center;margin-top:6px}
+.hpbar i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.hpbar i.on{background:var(--c1)}
+.hpvid{flex:none;background:var(--panel);border:1px solid var(--c1);color:var(--text);border-radius:9px;padding:4px 10px;font:700 12px "Space Grotesk",sans-serif;cursor:pointer}
+.hpbox small{display:flex;justify-content:space-between;gap:8px}
+
+/* Fokus fürs erste Release: ausgeblendete Modi (FEATURES in 00-core.js) */
+body.no-blitz [data-feat="blitz"],body.no-training [data-feat="training"]{display:none!important}
+body:not(.no-blitz) [data-feat="noblitz"]{display:none!important}
+
+/* Einstellungen: Kachel-Zeilen (Unterstützen, Weitere Apps, Hilfe) – v2.3.1 */
+.stiles .set{justify-content:flex-start;gap:12px;padding:10px 14px}
+.stiles .si{width:36px;height:36px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;
+  background:color-mix(in srgb,var(--t) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t) 35%,transparent)}
+.stiles .st{flex:1;min-width:0;display:flex;flex-direction:column}
+.stiles .st b{font-weight:600;font-size:15px}
+.stiles .st small{font-size:12px;color:var(--muted);font-weight:500}
+.stiles .go{color:var(--muted);font-size:17px;flex:none}
+.stiles .soon{flex:none;font-size:10px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:8px;color:var(--c1);background:color-mix(in srgb,var(--c1) 16%,transparent)}
+.stiles .set.danger .st b{color:#ff8a9a}
+.stiles .set.danger.arm{box-shadow:inset 0 0 0 2px #ff5d73}
+.stiles .set.danger.arm small{color:#ff8a9a}
+.stiles .ok{flex:none;font-size:10px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:8px;color:var(--c2);background:color-mix(in srgb,var(--c2) 16%,transparent)}
+a.set{text-decoration:none;color:inherit}
+/* Banner-Werbung unten (wie KIPPWERK): Menü, Etappen, Bestenliste, Ergebnis und im Spiel – Bildschirme rücken um die Bannerhöhe nach oben */
+body.adon{--ad:var(--adh,60px)}
+body.adon .overlay{bottom:var(--adh,60px)}
+body.adon .wrap{padding-bottom:calc(14px + var(--adh,60px))}
+body.adon .coach{bottom:calc(var(--adh,60px) + 18px)}
+#adMock{position:fixed;left:0;right:0;bottom:0;height:var(--adh,60px);z-index:9999;background:#0f1220;display:flex;align-items:center;justify-content:center;color:#6b739a;font-size:12px;gap:8px}
+#adMock[hidden]{display:none}
+
+/* ← Zurück ins Hauptmenü (wie KIPPWERK) */
+header .backbtn{flex:none;font-size:22px;font-weight:700}header h1{flex:1}
+
+/* Feldgrößen 4×4 … 9×9 (v3.3): Auswahl als 3×2-Raster, gesperrte Größen mit Schloss */
+#rowClassicN,#rowTrainN{flex-wrap:wrap}
+.seg.szgrid{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin-top:6px}
+.seg.szgrid button{padding:8px 4px;font-size:13px;line-height:1.15}
+.seg.szgrid button small{display:block;font-size:9.5px;font-weight:500;opacity:.8;margin-top:1px}
+.seg.szgrid button.lock{opacity:.55}
+#sizeTabs{flex-wrap:wrap}
+
+/* 🎨 Farben: nur ein Fortschrittsbalken über die volle Breite */
+.pgs.one{display:block}.pgs.one .pg{width:100%}
+#classicSizes.seg.szgrid{grid-template-columns:repeat(2,1fr)}
+
+/* ---------- Klassisch-Auswahl als Karten (v3.12) ---------- */
+.clp{width:min(100%,400px);display:flex;flex-direction:column;gap:10px}
+.clp-v{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vcard,.scard{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 10px;border-radius:16px;background:var(--panel);border:2px solid var(--line);color:var(--text);cursor:pointer;font:inherit;text-align:center;transition:transform .12s,border-color .2s,box-shadow .2s}
+.vcard:active,.scard:active{transform:scale(.97)}
+.vcard b{font-size:16px;margin-top:4px}.vcard small{font-size:11.5px;color:var(--muted);line-height:1.25}
+.vcard.on,.scard.on{border-color:var(--c3);background:color-mix(in srgb,var(--c3) 14%,var(--panel));box-shadow:0 0 0 3px color-mix(in srgb,var(--c3) 22%,transparent)}
+.vcard .mini,.scard .mini{filter:drop-shadow(0 2px 3px #0006)}
+.clp-h{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:4px 2px -2px}
+.clp-s{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scard b{font-size:18px;font-family:"Space Grotesk",system-ui,sans-serif}.scard small{font-size:11.5px;color:var(--muted)}
+.scard em{font-style:normal;font-size:12px;color:var(--c1);font-weight:700}
+.scard.lock{opacity:.78;border-style:dashed}.scard.lock .mini{opacity:.35;filter:grayscale(.6)}
+.scard .pbar{display:block;width:80%;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:2px}.scard .pbar i{display:block;height:100%;background:var(--c2);border-radius:3px}
+.clp-i{font-size:12px;color:var(--muted);text-align:center;margin:2px 4px 0;line-height:1.35}
+/* Punkte-Aufschlüsselung im Ergebnis */
+.sbreak{width:min(100%,330px);margin:10px auto 4px;display:flex;flex-direction:column;gap:3px;text-align:left}
+.sb-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 10px;border-radius:10px;background:color-mix(in srgb,var(--panel) 80%,transparent);font-size:13px}
+.sb-r span{display:flex;flex-direction:column}.sb-r small{font-size:11px;color:var(--muted)}.sb-r b{font-family:"Space Grotesk",sans-serif;color:var(--c2)}
+.sb-r.neg b{color:var(--c0)}
